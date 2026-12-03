@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PONDPOND 作战看板</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--ink:#1A1C1A;--green:#2E5D4E;--green-l:#E6EDE9;--clay:#B45F3C;--clay-l:#F7EAE3;
+    --hard:#2C4A6B;--hard-l:#E4EAF2;--grey:#6B726E;--grey-l:#D8DDDA;--paper:#FAFAF7;--white:#fff;--red:#B03A2E}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 24px 80px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:24px;flex-wrap:wrap}
+  h1{margin:0;font-size:26px;letter-spacing:-.5px}
+  .sub{color:var(--grey);font-size:12px;margin-top:4px}
+  .date{font-size:12px;color:var(--grey);text-align:right;line-height:1.5}
+  .date b{display:block;font-size:20px;color:var(--ink);letter-spacing:-.3px}
+  .sec{margin:34px 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sec h2{margin:0;font-size:15px;font-weight:700}
+  .sec .tag{font-size:11px;color:var(--grey);font-weight:400}
+  .sec::after{content:"";flex:1;height:1px;background:var(--grey-l);min-width:20px}
+  .metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .m{background:var(--white);border:1px solid var(--grey-l);border-radius:6px;padding:14px}
+  .m .k{font-size:11px;color:var(--grey);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m .v{font-size:22px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+  .m .v small{font-size:11px;font-weight:400;color:var(--grey);letter-spacing:0}
+  .m .bar{height:4px;background:var(--grey-l);border-radius:2px;margin-top:10px;overflow:hidden}
+  .m .bar i{display:block;height:100%;border-radius:2px}
+  .m .pct{font-size:10px;color:var(--grey);margin-top:5px}
+  .m.warn .v{color:var(--clay)}.m.good .v{color:var(--green)}
+  .phases{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+  .ph{border-radius:6px;overflow:hidden;border:1px solid var(--grey-l);background:var(--white)}
+  .ph .hd{padding:10px 14px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .ph .hd b{font-size:13px}.ph .hd span{font-size:11px;opacity:.88;white-space:nowrap}
+  .ph .bd{padding:10px 14px;font-size:11.5px;color:var(--grey);min-height:44px}
+  .ph .bd .now{color:var(--ink);font-weight:600}
+  .ph.active{box-shadow:0 0 0 2px var(--ink)}.ph.done{opacity:.62}
+  .weeks{display:grid;grid-template-columns:repeat(18,1fr);gap:5px}
+  .w{background:var(--white);border:1px solid var(--grey-l);border-radius:4px;padding:7px 3px;text-align:center;font-size:10.5px;color:var(--grey)}
+  .w b{display:block;font-size:11px;color:var(--ink);font-weight:700}
+  .w.cur{background:var(--ink);border-color:var(--ink);color:#fff}
+  .w.cur b{color:#fff}
+  .w.ok{background:var(--green-l);border-color:var(--green)}
+  .w.ok b{color:var(--green)}
+  .w.cur.ok{background:var(--green);border-color:var(--green)}
+  .w.cur.ok b{color:#fff}
+  .gates{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .g{background:var(--white);border:1px solid var(--grey-l);border-radius:6px;padding:14px}
+  .g .n{font-size:10.5px;font-weight:700}
+  .g .t{font-size:16px;font-weight:700;margin:4px 0 2px}
+  .g .d{font-size:11px;color:var(--grey);margin-bottom:10px}
+  .g .st{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:3px;display:inline-block}
+  .g.pass .st{background:var(--green);color:#fff}
+  .g.fail .st{background:var(--red);color:#fff}
+  .g.wait .st{background:var(--grey-l);color:var(--grey)}
+  .todo{background:var(--white);border:1px solid var(--grey-l);border-radius:6px;padding:6px 0;margin:0}
+  .todo li{list-style:none;display:flex;gap:10px;padding:9px 16px;border-bottom:1px solid #F2F3F1;align-items:flex-start}
+  .todo li:last-child{border-bottom:0}
+  .todo .box{width:16px;height:16px;border:1.5px solid var(--grey);border-radius:3px;flex:0 0 16px;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+  .todo li.on .box{background:var(--green);border-color:var(--green)}
+  .todo li.on .tx{text-decoration:line-through;color:var(--grey)}
+  .todo .tx{font-size:13px}
+  .todo .meta{font-size:11px;color:var(--grey);margin-left:auto;white-space:nowrap;padding-left:8px}
+  .callout{border-radius:6px;padding:13px 16px;font-size:12.5px;line-height:1.65;margin-top:14px}
+  .callout b{display:block;margin-bottom:4px;font-size:12px}
+  .c-clay{background:var(--clay-l);color:var(--clay);border-left:3px solid var(--clay)}
+  .c-green{background:var(--green-l);color:var(--green);border-left:3px solid var(--green)}
+  .c-grey{background:#F2F3F1;color:var(--grey);border-left:3px solid var(--grey)}
+  .foot{margin-top:44px;padding-top:14px;border-top:1px solid var(--grey-l);font-size:11px;color:var(--grey);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .modenote{font-size:11px;padding:3px 9px;border-radius:3px;background:var(--hard-l);color:var(--hard);font-weight:600}
+  @media(max-width:1100px){.metrics{grid-template-columns:repeat(3,1fr)}.phases,.gates{grid-template-columns:repeat(2,1fr)}.weeks{grid-template-columns:repeat(9,1fr)}}
+  @media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}.phases,.gates{grid-template-columns:1fr}.weeks{grid-template-columns:repeat(6,1fr)}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>PONDPOND 作战看板</h1><div class="sub">18 周主线 · 四道门槛 · 每周只看这一页</div></div>
+  <div class="date"><b id="today"></b><span id="wkLabel"></span></div></header>
+  <div class="sec"><h2>关键指标</h2><span class="tag">现状 vs 18 周目标</span><span class="modenote" id="modeNote">共享只读</span></div>
+  <div class="metrics" id="metrics"></div>
+  <div class="sec"><h2>18 周主线</h2><span class="tag">深色格 = 当前周 · 绿色 = 已完成</span></div>
+  <div class="phases" id="phases"></div><div class="weeks" id="weeks"></div>
+  <div class="sec"><h2>四道门槛</h2><span class="tag">四道全过才放量</span></div>
+  <div class="gates" id="gates"></div><div class="callout c-clay" id="gateHint"></div>
+  <div class="sec"><h2>当前阶段动作</h2><span class="tag" id="phaseLabel"></span></div>
+  <ul class="todo" id="todo"></ul>
+  <div class="callout c-grey"><b>怎么用</b>每周日复盘会开这一页：① 看指标条推进了多少；② 看四道门槛有没有变化；③ 对着动作清单过一遍——真做完的才算完。<br>数据由 <code style="background:#fff;padding:1px 5px;border-radius:3px">board-data.js</code> 提供，更新那个文件、同事刷新页面即可看到最新。</div>
+  <div class="foot"><span>起点：千帆 2026-11-03 ~ 12-02 实测 4,119.30 元 / 18 单 / 客单价 242.31 元</span><span id="updated"></span></div>
+</div>
+<script src="./board-data.js"></script>
+<script>
+const FALLBACK={updated:"—",startDate:"2026-12-08",forceWeek:null,
+  metrics:[{k:"周支付金额",cur:950,target:35000,unit:"元",fmt:"money"},{k:"周订单数",cur:4,target:87,unit:"单",fmt:"int"},
+    {k:"客单价",cur:242,target:400,unit:"元",fmt:"int"},{k:"自然成交占比",cur:0,target:30,unit:"%",fmt:"int"},
+    {k:"笔记周产出",cur:0,target:4,unit:"篇",fmt:"int"},{k:"商品点击/周",cur:56,target:600,unit:"人",fmt:"int"}],
+  weeks:{},gates:{g1:"wait",g2:"wait",g3:"wait",g4:"wait"},todo:{1:["数据文件未加载"]},done:{}};
+const D=(window.BOARD_DATA&&window.BOARD_DATA.metrics)?window.BOARD_DATA:FALLBACK;
+const MISSING=!(window.BOARD_DATA&&window.BOARD_DATA.metrics);
+const PHASES=[{name:"立项建基线",from:1,to:2,color:"#2E5D4E",desc:"四张基线表建好"},
+  {name:"去券实验",from:3,to:6,color:"#2C4A6B",desc:"拿到衰减率这一个数"},
+  {name:"样衣+内容",from:7,to:12,color:"#B45F3C",desc:"体感≥4.0 / 角度重复≤40%"},
+  {name:"起量+复购",from:13,to:18,color:"#6B5B8A",desc:"净贡献为正 / 自然成交>0"}];
+const GATE_META=[{id:"g1",n:"门槛一",t:"体感门",d:"产品能不能穿",at:"W9 触发"},
+  {id:"g2",n:"门槛二",t:"表达门",d:"内容能不能讲",at:"W12 触发"},
+  {id:"g3",n:"门槛三",t:"转化门",d:"能不能卖",at:"W15 触发"},
+  {id:"g4",n:"门槛四",t:"供给门",d:"能不能供",at:"W16 触发"}];
+function calcWeek(s,f){if(f)return f;const st=new Date(s+"T00:00:00"),n=new Date(),d=Math.floor((n-st)/86400000);if(d<0)return 1;return Math.max(1,Math.min(18,Math.floor(d/7)+1));}
+const CUR_WEEK=calcWeek(D.startDate,D.forceWeek);
+function fmt(v,f){if(f==="money")return Math.round(v).toLocaleString();return v.toLocaleString();}
+function el(id){return document.getElementById(id);}
+function renderMetrics(){el("metrics").innerHTML=D.metrics.map(m=>{
+  const pct=Math.min(100,Math.max(0,Math.round(m.cur/m.target*100)));
+  const cls=pct>=80?"good":(pct<20?"warn":"");
+  const col=pct>=80?"#2E5D4E":(pct<20?"#B45F3C":"#2C4A6B");
+  return `<div class="m ${cls}"><div class="k">${m.k}</div><div class="v">${fmt(m.cur,m.fmt)}<small> ${m.unit}</small></div>
+    <div class="bar"><i style="width:${pct}%;background:${col}"></i></div><div class="pct">目标 ${fmt(m.target,m.fmt)} · ${pct}%</div></div>`;}).join("");}
+function renderPhases(){const cur=PHASES.find(p=>CUR_WEEK>=p.from&&CUR_WEEK<=p.to)||PHASES[3];
+  el("phases").innerHTML=PHASES.map(p=>{let done=0;for(let w=p.from;w<=p.to;w++)if(D.weeks&&D.weeks[w])done++;
+    const total=p.to-p.from+1,isA=p===cur,isD=done===total;
+    return `<div class="ph ${isA?'active':''} ${isD?'done':''}"><div class="hd" style="background:${p.color}"><b>${p.name}</b><span>W${p.from}–W${p.to} · ${done}/${total}</span></div>
+      <div class="bd"><div class="${isA?'now':''}">${isA?'▶ 当前阶段':p.desc}</div>${isA?`<div style="margin-top:2px">${p.desc}</div>`:''}</div></div>`;}).join("");}
+function renderWeeks(){const box=el("weeks");box.innerHTML="";
+  for(let w=1;w<=18;w++){const ph=PHASES.find(p=>w>=p.from&&w<=p.to);const d=document.createElement("div");
+    const ok=!!(D.weeks&&D.weeks[w]);d.className="w"+(w===CUR_WEEK?" cur":"")+(ok?" ok":"");
+    d.innerHTML=`<b>W${w}</b>${ph?ph.name.slice(0,2):""}`;box.appendChild(d);}}
+function renderGates(){el("gates").innerHTML=GATE_META.map(g=>{
+  const st=(D.gates&&D.gates[g.id])||"wait";
+  const label=st==="pass"?"✓ 已通过":st==="fail"?"✗ 未通过":"未判定";
+  const ncol=st==="pass"?"#2E5D4E":st==="fail"?"#B03A2E":"#6B726E";
+  return `<div class="g ${st}"><div class="n" style="color:${ncol}">${g.n} · ${g.at}</div><div class="t">${g.t}</div><div class="d">${g.d}</div><div class="st">${label}</div></div>`;}).join("");}
+function renderGateHint(){const p=GATE_META.filter(g=>D.gates&&D.gates[g.id]==="pass").length;
+  const f=GATE_META.filter(g=>D.gates&&D.gates[g.id]==="fail").length;const box=el("gateHint");
+  if(f>0){box.className="callout c-clay";box.innerHTML=`<b>不放量 —— 有一道门没过</b>四道全过才放量，三道过一道不过不放量。当前 ${p} 过 / ${f} 不过 / ${4-p-f} 未判定。`;}
+  else if(p===4){box.className="callout c-green";box.innerHTML=`<b>四道全过，可以放量</b>放量前再确认一次供给门 —— 这是最容易翻车的一道。`;}
+  else{box.className="callout c-clay";box.innerHTML=`<b>还差 ${4-p} 道门未判定</b>已过 ${p} 道。按 W 顺序推进，到触发周再做判定，不要提前宣布通过。`;}}
+function renderTodo(){const cur=PHASES.find(p=>CUR_WEEK>=p.from&&CUR_WEEK<=p.to)||PHASES[3];
+  el("phaseLabel").textContent=`W${CUR_WEEK} · ${cur.name}（W${cur.from}–W${cur.to}）`;
+  const list=(D.todo&&D.todo[CUR_WEEK])||[];const doneSet=new Set((D.done&&D.done[CUR_WEEK])||[]);
+  if(!list.length){el("todo").innerHTML=`<li><span class="tx" style="color:#6B726E">该周任务未配置</span></li>`;return;}
+  el("todo").innerHTML=list.map((t,i)=>{const on=doneSet.has(i);
+    return `<li class="${on?'on':''}"><span class="box">${on?'✓':''}</span><span class="tx">${t}</span><span class="meta">W${CUR_WEEK}</span></li>`;}).join("");}
+(function init(){const d=new Date();
+  el("today").textContent=d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0");
+  el("wkLabel").textContent=`第 ${CUR_WEEK} 周 / 共 18 周`;el("updated").textContent="数据更新："+(D.updated||"—");
+  if(MISSING){el("modeNote").textContent="数据文件未加载";el("modeNote").style.background="#F7EAE3";el("modeNote").style.color="#B45F3C";}
+  renderMetrics();renderPhases();renderWeeks();renderGates();renderGateHint();renderTodo();})();
+</script>
+</body>
+</html>
